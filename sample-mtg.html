@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>サンプル｜AIで作る店舗MTG資料</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif; font-size: 17px; line-height: 1.7; color: #1c1e24; background: #f0f1f4; -webkit-text-size-adjust: 100%; }
+  .sheet { max-width: 520px; margin: 0 auto; background: #fff; }
+  .wrap { padding: 18px 16px 30px; }
+  .ribbon { background: #895440; color: #fff; font-size: 14px; font-weight: 700; text-align: center; padding: 8px 12px; line-height: 1.5; }
+  .topbar { background: #0f1524; color: #c8d0e4; font-size: 13.5px; padding: 8px 14px 6px; position: sticky; top: 0; z-index: 9; }
+  .pnav { display: flex; gap: 4px; padding: 6px 0 2px; }
+  .pnav a { flex: 1 1 0; text-align: center; white-space: nowrap; background: #23304f; color: #fff; font-weight: 800; font-size: 13px; padding: 5px 0; border-radius: 6px; text-decoration: none; }
+  .cover { background: linear-gradient(150deg, #171f33 0%, #23304f 60%, #3a4a74 100%); color: #fff; padding: 28px 20px 24px; }
+  .cover .brand { font-size: 14px; letter-spacing: 2px; color: #d8c288; font-weight: 700; }
+  .cover h1 { font-size: 29px; line-height: 1.35; margin: 10px 0 6px; font-weight: 800; }
+  .cover .date { font-size: 15px; color: #c8d0e4; margin-bottom: 16px; }
+  .purpose { background: rgba(255,255,255,.08); border-left: 4px solid #d8c288; padding: 12px 14px; border-radius: 0 8px 8px 0; font-size: 16.5px; }
+  .purpose b { color: #ffe9a8; }
+  .cover .note { margin-top: 14px; font-size: 13px; color: #9aa6c4; line-height: 1.6; }
+  h2 { font-size: 22px; font-weight: 800; color: #171f33; border-left: 6px solid #b08d3e; padding: 2px 0 2px 10px; margin: 34px 0 12px; scroll-margin-top: 84px; line-height: 1.45; }
+  h2 .num { display: inline-block; background: #171f33; color: #fff; font-size: 15px; border-radius: 5px; padding: 1px 9px; margin-right: 8px; vertical-align: 2px; }
+  h3 { font-size: 18px; font-weight: 700; color: #23304f; margin: 20px 0 8px; }
+  p.lead { font-size: 16px; margin-bottom: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14.5px; margin-bottom: 10px; }
+  th, td { border: 1px solid #d9dde5; padding: 8px 6px; text-align: right; vertical-align: middle; }
+  th { background: #171f33; color: #fff; font-weight: 700; text-align: center; font-size: 13.5px; }
+  td.l, th.l { text-align: left; } td.c, th.c { text-align: center; }
+  tr:nth-child(even) td { background: #f6f7fa; } tr.hl td { background: #fdf6e3; font-weight: 700; }
+  table.sm { font-size: 13.5px; } table.sm th, table.sm td { padding: 7px 4px; } table.sm th { font-size: 12.5px; line-height: 1.35; }
+  table.sm td:not(.l) { white-space: nowrap; }
+  .pill { display: inline-block; background: #171f33; color: #ffe9a8; font-size: 11.5px; font-weight: 800; border-radius: 4px; padding: 0 6px; margin-top: 3px; }
+  .tbl-note { font-size: 13px; color: #5d6370; margin: -4px 0 12px; line-height: 1.55; }
+  .up { color: #1a7f4e; font-weight: 700; } .dn { color: #dc2626; font-weight: 700; } .mid { color: #b45309; font-weight: 700; }
+  .callout { background: #fdf6e3; border: 1px solid #eadfb8; border-radius: 8px; padding: 11px 14px; font-size: 15.5px; margin: 8px 0 14px; } .callout b { color: #8a6d1e; }
+  .warn { background: #fdf0f0; border: 1px solid #f2c9c9; border-radius: 8px; padding: 11px 14px; font-size: 15.5px; margin: 8px 0 14px; } .warn b { color: #b91c1c; }
+  .good { background: #eefaf2; border: 1px solid #bfe3cd; border-radius: 8px; padding: 11px 14px; font-size: 15.5px; margin: 8px 0 14px; } .good b { color: #14683e; }
+  .decided { border: 2px solid #171f33; border-radius: 12px; margin: 4px 0 16px; overflow: hidden; }
+  .decided .dc-title { background: #171f33; color: #ffe9a8; font-weight: 800; font-size: 17px; padding: 10px 15px; }
+  .decided .dc-body { padding: 11px 12px 4px; }
+  .decided table { font-size: 14px; } .decided td { vertical-align: top; line-height: 1.55; } .decided td.who { font-weight: 800; white-space: nowrap; }
+  .today { border: 2px solid #b08d3e; border-radius: 12px; padding: 14px 15px; margin: 4px 0 6px; background: #fdf6e3; }
+  .today .tt { font-weight: 800; font-size: 17px; color: #8a6d1e; margin-bottom: 6px; } .today ol { margin-left: 22px; font-size: 16px; } .today li { margin-bottom: 4px; }
+  .tpl { background: #f6f7fa; border-left: 4px solid #23304f; padding: 9px 12px; margin: 6px 0 10px; font-size: 15.5px; line-height: 1.7; }
+  .ai { display: flex; gap: 10px; align-items: flex-start; background: #f3ece4; border: 1px dashed #895440; border-radius: 10px; padding: 10px 12px; margin: 10px 0 14px; font-size: 14.5px; line-height: 1.6; }
+  .ai .tg { flex: 0 0 auto; background: #895440; color: #fff; font-weight: 800; font-size: 12.5px; border-radius: 4px; padding: 2px 8px; margin-top: 2px; }
+  .footer { margin-top: 28px; padding-top: 12px; border-top: 1px solid #d9dde5; font-size: 13px; color: #5d6370; line-height: 1.6; }
+  .backbtn { display: block; text-align: center; background: #171f33; color: #ffe9a8; font-weight: 800; font-size: 16px; border-radius: 999px; padding: 13px 20px; text-decoration: none; margin: 18px 0 6px; }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <div class="ribbon">これはサンプルです。店名・人名・数字はすべて架空です。</div>
+
+  <div class="topbar">
+    <span>サンプル店 MTG資料（10月の振り返り）</span>
+    <nav class="pnav" aria-label="章"><a href="#s0">決定</a><a href="#s1">①</a><a href="#s2">②</a><a href="#s3">③</a><a href="#s4">④</a><a href="#s5">⑤</a><a href="#s6">⑥</a><a href="#s7">⑦</a></nav>
+  </div>
+
+  <div class="cover">
+    <div class="brand">SAMPLE SALON</div>
+    <h1>10月の数字から、<br>再来と新規を上げる</h1>
+    <div class="date">店舗MTG資料 ／ 11月◯日（サンプル）</div>
+    <div class="purpose">
+      10月は<b>新規32名（前年の1.6倍）</b>。一方、<b>売上は310万円（目標の86%）</b>で、平日の空き枠は45%。空き枠を埋めるのは<b>再来</b>と<b>新規</b>の2つ。メニュー別の分析から、クーポンの並びと名前まで決めます。
+    </div>
+    <div class="note">数字は見やすさのため丸めています（売上は万円・客単価は100円単位・％は整数）。</div>
+  </div>
+
+  <div class="wrap">
+
+  <div class="ai"><span class="tg">AI</span><span>この資料は、AIが<b>予約データと売上データ</b>から下書きを作り、店長が直して使う想定のサンプルです。茶色の枠は「AIがやっている所」の説明です。</span></div>
+
+  <div class="decided" id="s0">
+    <div class="dc-title">&#9989; 本日の決定事項</div>
+    <div class="dc-body">
+      <table>
+        <tr><th class="l" style="width:22%">誰</th><th class="l">やること</th><th style="width:20%">いつまで</th></tr>
+        <tr><td class="l who">店長</td><td class="l"><b>クーポンの並びと名前を④の案に変える</b>（1・2本目は指名クーポン。初回の指名料は無料のまま）</td><td class="c">今月中</td></tr>
+        <tr><td class="l who">店長</td><td class="l"><b>休眠のお客様54名（単価1万円以上）にDMを送る</b>。文面は⑤のとおり。平日の空きが多い週に合わせる</td><td class="c">来週中</td></tr>
+        <tr><td class="l who">みんな</td><td class="l"><b>次回予約は「全員に提案」</b>。取るのではなく提案する。選ぶのはお客様</td><td class="c">今日から</td></tr>
+        <tr><td class="l who">みんな</td><td class="l"><b>口コミの返信は5日以内</b>。AIの下書きを確認して投稿する</td><td class="c">今日から</td></tr>
+        <tr><td class="l who">スタッフA</td><td class="l"><b>実際のお客様のスタイル写真</b>を週3枚撮る（同じ角度・同じ場所）</td><td class="c">次回MTG</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="ai"><span class="tg">AI</span><span>MTGの録音から、AIが「誰が・何を・いつまで」の表に起こします。次回はこの表の答え合わせから始めます。</span></div>
+
+  <div class="today">
+    <div class="tt">&#9997; 今日みんなで決めること（3つ）</div>
+    <ol>
+      <li><b>クーポンの並びと名前を変えるか</b>（④）</li>
+      <li><b>休眠DMを誰に・いつ送るか</b>（⑤）</li>
+      <li><b>スタイル写真をどう習慣にするか</b>（⑥）</li>
+    </ol>
+  </div>
+
+  <!-- 1 -->
+  <h2 id="s1"><span class="num">①</span>数字の共有</h2>
+  <table>
+    <tr><th class="l">指標</th><th>10月</th><th>9月</th><th>前年</th><th class="c">見方</th></tr>
+    <tr class="hl"><td class="l">売上</td><td>310万</td><td>325万</td><td>300万</td><td class="c"><span class="mid">△</span></td></tr>
+    <tr><td class="l">客数</td><td>350名</td><td>362名</td><td>345名</td><td class="c"><span class="mid">△</span></td></tr>
+    <tr><td class="l">客単価</td><td>8,900円</td><td>9,000円</td><td>8,700円</td><td class="c"><span class="up">○</span></td></tr>
+    <tr><td class="l">指名率</td><td>80%</td><td>79%</td><td>78%</td><td class="c"><span class="up">○</span></td></tr>
+    <tr class="hl"><td class="l">新規数</td><td>32名</td><td>30名</td><td>20名</td><td class="c"><span class="up">○ 1.6倍</span></td></tr>
+  </table>
+
+  <h3>目標との差（10月）</h3>
+  <table>
+    <tr><th class="l">指標</th><th>実績</th><th>目標</th><th>目標対比</th><th class="c">判定</th></tr>
+    <tr class="hl"><td class="l">売上</td><td>310万</td><td>360万</td><td>86%</td><td class="c"><span class="dn">✕</span></td></tr>
+    <tr><td class="l">稼働時間</td><td>800h</td><td>840h</td><td>95%</td><td class="c"><span class="mid">△</span></td></tr>
+    <tr class="hl"><td class="l">生産性（1時間あたり）</td><td>3,900円</td><td>4,300円</td><td>91%</td><td class="c"><span class="dn">✕</span></td></tr>
+    <tr><td class="l">新規数</td><td>32名</td><td>45名</td><td>71%</td><td class="c"><span class="mid">△</span></td></tr>
+    <tr class="hl"><td class="l">平日の空き枠（低いほど良い）</td><td>45%</td><td>40%</td><td>+5pt</td><td class="c"><span class="dn">✕</span></td></tr>
+  </table>
+  <div class="callout"><b>売上86%の中身</b>は、稼働（95%）× 生産性（91%）。生産性が低い理由は<b>平日の空き枠</b>。<b>だから</b>今日は、平日の枠を埋める話に絞ります。</div>
+  <div class="ai"><span class="tg">AI</span><span>売上データから表を作り、「なぜ目標に届かないか」を掛け算で分けて1行にまとめます。</span></div>
+
+  <!-- 2 -->
+  <h2 id="s2"><span class="num">②</span>課題 ── 空き枠を埋めるのは「再来」と「新規」</h2>
+  <div class="warn"><b>平日の空き枠45%</b>。枠は空いているのに、新しいお客様の<b>6か月以内の再来は30%</b>、<b>新規は32名（目標45名）</b>。</div>
+  <table>
+    <tr><th class="l">新しいお客様の戻り（直近1年）</th><th>割合</th></tr>
+    <tr><td class="l">6か月以内に2回目の来店</td><td>30%</td></tr>
+    <tr class="hl"><td class="l"><b>指名</b>で入った方</td><td><span class="up">36%</span></td></tr>
+    <tr class="hl"><td class="l"><b>フリー</b>で入った方</td><td><span class="dn">22%</span></td></tr>
+  </table>
+  <div class="callout">フリーで入った方は、指名で入った方の<b>6割しか戻らない</b>。<b>だから</b>入口のクーポンを指名クーポンにして、「次も同じ担当に」と言える形にします。</div>
+  <div class="ai"><span class="tg">AI</span><span>予約データを一人ずつ追い、「初回が指名かフリーか」で再来率を分けます。手で数えると半日かかる集計です。</span></div>
+
+  <!-- 3 -->
+  <h2 id="s3"><span class="num">③</span>メニュー別の分析 ── どの入口のお客様が戻るか</h2>
+  <p class="lead">新しいお客様を「初回に何のメニューで来たか」で分けて、6か月以内に戻った割合と、1年で使った金額を出しました（サロンスコアのメニュー分析・直近1年の新規324名）。</p>
+  <table class="sm">
+    <tr><th class="l">初回のメニュー</th><th>人数</th><th>6か月<br>再来</th><th>初回の<br>単価</th><th>1年の<br>売上/人</th></tr>
+    <tr class="hl"><td class="l">カット＋艶カラー（トリートメント付きを含む）</td><td>96名</td><td class="up">38%</td><td>9,800</td><td class="up">2.6万</td></tr>
+    <tr><td class="l">カット＋髪質改善トリートメント</td><td>70名</td><td>34%</td><td>12,400</td><td>2.4万</td></tr>
+    <tr><td class="l">カット＋縮毛矯正</td><td>48名</td><td>31%</td><td>16,500</td><td>2.2万</td></tr>
+    <tr class="hl"><td class="l">カットのみ</td><td>88名</td><td class="dn">18%</td><td>4,400</td><td class="dn">0.8万</td></tr>
+    <tr><td class="l">メンズカット</td><td>22名</td><td>41%</td><td>4,000</td><td>1.3万</td></tr>
+  </table>
+  <p class="tbl-note">1年の売上/人＝初回から1年間に、その方が使った金額の平均（税抜）。</p>
+  <div class="warn"><b>新規の4人に1人が「カットのみ」</b>で入り、戻るのは18%。一番上に並んでいる安いクーポンが、戻りにくい入口になっている。</div>
+  <div class="callout"><b>艶カラーで入った方は、カットのみの方の約3倍使う</b>（1年で2.6万円と0.8万円）。<b>だから</b>入口を艶カラーに寄せます。</div>
+  <h3>分析から決める作戦（3つ）</h3>
+  <table class="sm">
+    <tr><th class="l" style="width:34%">分かったこと</th><th class="l">作戦</th></tr>
+    <tr><td class="l">艶カラーの入口がいちばん戻る（38%）</td><td class="l"><b>艶カラーのクーポンを一番上に</b>。名前の先頭に「誰の、どんな悩みに」を書く（④）</td></tr>
+    <tr><td class="l">カットのみは戻らない（18%）</td><td class="l"><b>カットのみを一覧の下へ</b>。来店した方には、仕上げの時に「次回はカラーも一緒に」の再来クーポンを渡す</td></tr>
+    <tr><td class="l">縮毛矯正は単価が高いが、戻りは31%</td><td class="l"><b>3か月後の次回予約をその場で提案</b>。うねりが戻る時期を先に伝える（⑤）</td></tr>
+  </table>
+  <div class="ai"><span class="tg">AI</span><span>予約データを読み込むと、サロンスコアがメニュー別・クーポン別の再来率を出します。AIはその表から「どの入口を増やすか」の作戦案を書きます。決めるのは店です。</span></div>
+
+  <!-- 4 -->
+  <h2 id="s4"><span class="num">④</span>クーポンの並びと名前 ── 今と、変更案</h2>
+  <p class="lead">予約サイトの一覧では、<b>上から3本</b>がまず目に入ります。③の結果に合わせて、並びと名前を変える案です。</p>
+  <h3>今の並び（新規クーポン）</h3>
+  <table class="sm cp">
+    <tr><th>順</th><th class="l">クーポン名</th><th>価格</th><th>新規の<br>利用</th><th>再来</th></tr>
+    <tr class="hl"><td class="c">1</td><td class="l">【新規】カット</td><td>¥4,400</td><td>27%</td><td class="dn">18%</td></tr>
+    <tr><td class="c">2</td><td class="l">【新規】カット＋艶カラー</td><td>¥8,800</td><td>11%</td><td>34%</td></tr>
+    <tr><td class="c">3</td><td class="l">【新規】カット＋縮毛矯正</td><td>¥16,500</td><td>15%</td><td>31%</td></tr>
+    <tr><td class="c">4</td><td class="l">【新規】カット＋艶カラー＋トリートメント</td><td>¥9,800</td><td>19%</td><td class="up">40%</td></tr>
+    <tr><td class="c">5</td><td class="l">【新規】カット＋髪質改善トリートメント</td><td>¥12,400</td><td>22%</td><td>34%</td></tr>
+  </table>
+  <div class="warn"><b>いちばん戻るクーポンが4番目</b>にあり、いちばん戻らないクーポンが1番目。名前はどれも「メニューの名前」だけで、誰に向けた物かが分からない。</div>
+  <h3>変更案（並び・名前・対象）</h3>
+  <table class="sm cp">
+    <tr><th>順</th><th class="l">クーポン名</th><th>価格</th><th class="l">変える理由</th></tr>
+    <tr class="hl"><td class="c">1</td><td class="l"><b>【白髪が気になり始めた方へ】</b>カット＋艶カラー＋選べるトリートメント<br><span class="pill">指名クーポン</span></td><td>¥9,800</td><td class="l">いちばん戻る入口を一番上に。悩みの言葉を先頭に</td></tr>
+    <tr class="hl"><td class="c">2</td><td class="l"><b>【パサつき・広がりに】</b>カット＋髪質改善トリートメント<br><span class="pill">指名クーポン</span></td><td>¥12,400</td><td class="l">単価が高く、戻りも良い。2番目に上げる</td></tr>
+    <tr><td class="c">3</td><td class="l"><b>【うねり・くせ毛に】</b>カット＋縮毛矯正＋トリートメント</td><td>¥16,500</td><td class="l">検索される言葉（うねり・くせ毛）を名前に入れる</td></tr>
+    <tr><td class="c">4</td><td class="l"><b>【平日限定】</b>カット＋艶カラー</td><td>¥8,800</td><td class="l">空いている平日の昼に寄せる</td></tr>
+    <tr><td class="c">5</td><td class="l">【新規】カット</td><td>¥4,400</td><td class="l">戻りにくい入口は下へ。無くしはしない</td></tr>
+  </table>
+  <p class="tbl-note">価格は変えません。変えるのは並び・名前・対象（指名）の3つだけです。</p>
+  <h3>名前の付け方（3つの決まり）</h3>
+  <div class="tpl"><b>① 先頭は【誰の・どんな悩みに】</b>（メニュー名から始めない）<br><b>② お客様が検索する言葉を入れる</b>（白髪・うねり・パサつき）<br><b>③ 中身は「カット＋◯◯＋◯◯」の順でそろえる</b></div>
+  <div class="ai"><span class="tg">AI</span><span>AIが予約サイトの今の並びを読み取り、クーポン別の再来率と照らして、変更案の表と名前の案を作ります。サロンボードへの反映も、確認のうえAIが行えます。</span></div>
+
+  <!-- 5 -->
+  <h2 id="s5"><span class="num">⑤</span>再来を上げる ── 休眠のお客様にDMを送る</h2>
+  <p class="lead">平日の枠が空いている今は、<b>しばらく来ていないお客様に戻ってもらう</b>のがいちばん早い打ち手です。</p>
+  <h3>誰に送るか</h3>
+  <table class="sm">
+    <tr><th class="l">前回の単価</th><th>休眠の人数</th><th>1年の売上/人</th></tr>
+    <tr class="hl"><td class="l">10,000円以上</td><td>54名</td><td class="up">6.3万</td></tr>
+    <tr><td class="l">5,000〜10,000円</td><td>86名</td><td>3.1万</td></tr>
+    <tr><td class="l">5,000円未満</td><td>40名</td><td>1.2万</td></tr>
+    <tr><td class="l"><b>合計</b></td><td><b>180名</b></td><td></td></tr>
+  </table>
+  <p class="tbl-note">休眠＝その方のふだんの来店の間隔の1.5倍（最低90日）来ていない方。3か月来ていないだけでは数えません。</p>
+  <div class="callout"><b>単価の高い常連54名</b>が途切れています。年に約340万円分。<b>だから</b>まずこの54名から送ります。</div>
+  <h3>送る文（全員に同じ文・店の名前で）</h3>
+  <div class="tpl">【サンプル店】<br>いつもありがとうございます。<br>クーポンを新しくして、より良いメニューになりました。<br>特別割引として、新規の方向けのクーポンでご予約いただけます（今月末まで）。<br>ご予約は予約サイトからどうぞ。</div>
+  <table class="sm">
+    <tr><th class="l" style="width:34%">決まり</th><th class="l">理由</th></tr>
+    <tr><td class="l">担当者の名前でなく、店の名前で送る</td><td class="l">指名でない方も戻りやすい。新人にも入客を回せる</td></tr>
+    <tr><td class="l">前回の来店日やメニューに触れない</td><td class="l">「個人情報を見られている」と感じさせない</td></tr>
+    <tr><td class="l">送る前に店長が文面を承認する</td><td class="l">AIが勝手に送らない</td></tr>
+  </table>
+  <h3>前回（3か月前）の結果</h3>
+  <table class="sm">
+    <tr><th class="l">休眠DM</th><th>人数</th></tr>
+    <tr><td class="l">送った</td><td>150名</td></tr>
+    <tr class="hl"><td class="l">来店した</td><td class="up">21名（14%）</td></tr>
+    <tr><td class="l">その売上</td><td>約19万円</td></tr>
+  </table>
+  <div class="ai"><span class="tg">AI</span><span>AIが予約データから休眠のお客様の名簿を作り、スタッフ本人や直近の予約がある方を除きます。店長が文面を承認すると、サロンボードのメッセージで送ります。</span></div>
+  <h3>あわせて ── 次回予約の提案</h3>
+  <div class="callout">10月に提案したのは客数の10%（35名）。そのうち30名が来店しました。<b>提案する相手を全員に広げます。</b></div>
+  <div class="tpl">「次は6週間後がいちばんきれいです。今日のうちに取っておくと、平日のお昼なら好きな時間を選べますよ。」（スタッフBの言い方）</div>
+
+  <!-- 4 -->
+  <h2 id="s6"><span class="num">⑥</span>新規を増やす</h2>
+  <table>
+    <tr><th class="l">予約サイト</th><th>8月</th><th>9月</th><th>10月</th></tr>
+    <tr><td class="l">ページの閲覧数</td><td>1,800</td><td>2,000</td><td>2,300</td></tr>
+    <tr class="hl"><td class="l">新規の予約</td><td>20</td><td>24</td><td>27</td></tr>
+    <tr><td class="l">予約率</td><td>1.1%</td><td>1.2%</td><td>1.2%</td></tr>
+  </table>
+  <div class="good"><b>良かったこと：</b>スタイル写真を増やして閲覧数が3か月続けて増えた。次は<b>実際のお客様の写真</b>を上位に並べ、予約率を上げます。</div>
+  <h3>口コミの返信</h3>
+  <table>
+    <tr><th class="l">口コミ</th><th>10月</th><th>目標</th></tr>
+    <tr class="hl"><td class="l">返信した割合</td><td class="dn">20%</td><td>80%</td></tr>
+  </table>
+  <div class="ai"><span class="tg">AI</span><span>口コミを読んで返信の下書きを作ります。スタッフは内容を確認して投稿するだけです。</span></div>
+
+  <!-- 5 -->
+  <h2 id="s7"><span class="num">⑦</span>来月のMTGで見る数字</h2>
+  <table>
+    <tr><th class="l">指標</th><th>10月</th><th>基準</th><th class="l">下回ったら</th></tr>
+    <tr class="hl"><td class="l">新規のうち艶カラーで入った割合</td><td>19%</td><td>30%</td><td class="l">1本目の名前と写真を見直す</td></tr>
+    <tr class="hl"><td class="l">休眠DMからの来店</td><td>—</td><td>10%</td><td class="l">文面と送る相手を見直す</td></tr>
+    <tr><td class="l">次回予約を提案した割合</td><td>10%</td><td>全員</td><td class="l">ひと言を見直す</td></tr>
+    <tr><td class="l">新規のうち指名の割合</td><td>55%</td><td>80%</td><td class="l">クーポンの設定を点検</td></tr>
+    <tr><td class="l">平日の空き枠</td><td>45%</td><td>42%</td><td class="l">平日を先に案内しているか</td></tr>
+    <tr><td class="l">口コミの返信率</td><td>20%</td><td>80%</td><td class="l">誰がいつ返すかを決め直す</td></tr>
+  </table>
+  <p class="tbl-note">決めたことが効いたかを、来月この表で答え合わせします。</p>
+
+  <a class="backbtn" href="index.html">AI講習のページへ戻る</a>
+
+  <div class="footer">サンプル資料。店名・人名・数字はすべて架空です。株式会社Beauty Grow「美容師のためのAI講習」</div>
+  </div>
+</div>
+</body>
+</html>
